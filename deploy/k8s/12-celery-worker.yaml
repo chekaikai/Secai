@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker
+  namespace: secai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: celery-worker
+  template:
+    metadata:
+      labels:
+        app: celery-worker
+    spec:
+      imagePullSecrets:
+        - name: harbor-cred
+      containers:
+        - name: worker
+          image: harbor.example.com/secai/backend:v1.2.0
+          imagePullPolicy: IfNotPresent
+          command: ["celery", "-A", "app.core.celery_app", "worker"]
+          args:
+            - "-Q"
+            - "default,report"
+            - "--pool=prefork"
+            - "--concurrency=4"
+            - "-n"
+            - "worker@%h"
+            - "-l"
+            - "INFO"
+          envFrom:
+            - configMapRef:
+                name: secai-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: database-url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: redis-url
+            - name: CELERY_BROKER_URL
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: celery-broker-url
+            - name: CELERY_RESULT_BACKEND
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: celery-result-backend
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-endpoint
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-secret-key
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: storage
+              mountPath: /app/backend/storage
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: backend-storage

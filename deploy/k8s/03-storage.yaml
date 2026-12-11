@@ -1,0 +1,63 @@
+# 若集群没有默认 StorageClass，请显式指定 storageClassName
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-data
+  namespace: secai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio-data
+  namespace: secai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Gi
+---
+# Redis 保存 Celery 任务结果，建议持久化
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: secai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+---
+# RabbitMQ 保存未消费的任务消息，建议持久化
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rabbitmq-data
+  namespace: secai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+---
+# backend 本地降级存储（MinIO 不可用时落盘）
+# 默认单副本 + RWO，兼容绝大多数 StorageClass（云盘/本地盘）。
+# 若集群支持 ReadWriteMany 且需要 backend 多副本：
+#   1) 此处改为 ["ReadWriteMany"]
+#   2) 11-backend.yaml 的 replicas 改为 2
+#   3) 按需恢复 21-hpa.yaml 中的 backend-hpa
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backend-storage
+  namespace: secai
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi

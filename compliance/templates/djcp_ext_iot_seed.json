@@ -1,0 +1,8 @@
+[
+  {"category": "安全物理环境-物联网", "control_code": "E.3.1.1", "control_name": "感知节点物理防护", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "感知节点设备应放置在安全物理环境内，防止被非法拆卸、替换和破坏。", "check_method": "查看感知节点物理防护措施"},
+  {"category": "安全区域边界-物联网", "control_code": "E.3.2.1", "control_name": "感知节点接入认证", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "感知节点接入网关前应进行身份认证，防止非法节点接入。", "check_method": "自动检查感知节点接入认证配置"},
+  {"category": "安全区域边界-物联网", "control_code": "E.3.2.2", "control_name": "感知网络通信安全", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "感知节点与网关之间通信应采用加密机制，防止数据被窃听篡改。", "check_method": "自动检查感知网络加密通信配置"},
+  {"category": "安全计算环境-物联网", "control_code": "E.3.3.1", "control_name": "感知节点口令安全", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "感知节点设备应设置复杂口令，禁止使用默认口令，具备口令暴力破解防护能力。", "check_method": "自动检查感知节点口令策略"},
+  {"category": "安全计算环境-物联网", "control_code": "E.3.3.2", "control_name": "感知节点数据安全", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "感知节点采集的数据应进行加密存储和传输，防止数据泄露。", "check_method": "查看感知数据加密方案与材料"},
+  {"category": "安全管理中心-物联网", "control_code": "E.3.4.1", "control_name": "物联网集中管控", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应能对感知节点、网关等设备进行统一管理和安全监测。", "check_method": "查看物联网集中管控平台与记录"}
+]

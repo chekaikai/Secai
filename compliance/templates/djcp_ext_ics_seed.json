@@ -1,0 +1,10 @@
+[
+  {"category": "安全区域边界-工业控制", "control_code": "E.4.1.1", "control_name": "工业控制网络分区隔离", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "工业控制系统应与其他网络进行分区隔离，控制网络与非控制网络之间采用安全隔离措施。", "check_method": "自动检查网络分区与隔离配置"},
+  {"category": "安全区域边界-工业控制", "control_code": "E.4.1.2", "control_name": "工控协议深度防护", "check_type": "manual", "evidence_required": true, "risk_level": "高", "requirement": "应部署工控安全防护设备，对 Modbus、OPC 等工业协议进行深度解析和安全过滤。", "check_method": "查看工控防护设备部署与策略"},
+  {"category": "安全区域边界-工业控制", "control_code": "E.4.1.3", "control_name": "无线接入控制", "check_type": "auto", "evidence_required": false, "risk_level": "中", "requirement": "工业控制区域不应使用无线通信，确需使用时应采用安全接入认证。", "check_method": "自动检查工控无线接入配置"},
+  {"category": "安全计算环境-工业控制", "control_code": "E.4.2.1", "control_name": "工控主机加固", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "工控主机应进行安全加固，关闭无关端口和服务，禁用默认口令。", "check_method": "自动检查工控主机安全配置"},
+  {"category": "安全计算环境-工业控制", "control_code": "E.4.2.2", "control_name": "工控设备身份鉴别", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "工控设备登录应进行身份鉴别，口令复杂度与更换周期符合要求。", "check_method": "自动检查工控设备口令策略"},
+  {"category": "安全管理中心-工业控制", "control_code": "E.4.3.1", "control_name": "工控安全监测审计", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应对工业控制系统运行状态和安全事件进行监测与审计。", "check_method": "查看工控安全监测与审计记录"},
+  {"category": "安全运维管理-工业控制", "control_code": "E.4.4.1", "control_name": "工控系统变更与升级管理", "check_type": "manual", "evidence_required": true, "risk_level": "高", "requirement": "工控系统软件升级和配置变更应经过审批，并在停机窗口内实施，保留变更记录。", "check_method": "查看工控系统变更升级审批记录"},
+  {"category": "安全运维管理-工业控制", "control_code": "E.4.4.2", "control_name": "工控应急响应", "check_type": "manual", "evidence_required": true, "risk_level": "高", "requirement": "应制定工业控制系统应急预案并定期演练，安全事件发生时快速响应处置。", "check_method": "查看工控应急预案与演练记录"}
+]

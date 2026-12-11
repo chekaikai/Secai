@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>{{ project.name }} - 等保差距分析报告</title>
+<style>
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 40px; color: #333; }
+  h1 { color: #0b3d91; border-bottom: 3px solid #0b3d91; padding-bottom: 12px; }
+  h2 { color: #0b3d91; margin-top: 36px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; font-size: 13px; }
+  th { background: #f0f4fa; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 20px;
+          margin-top: 10px; color: #666; font-size: 13px; }
+  .meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .full { grid-column: 1 / -1; white-space: normal; }
+  .meta .k { color: #999; }
+  .rate { font-weight: bold; }
+  .rate-ok { color: #52c41a; }
+  .rate-warn { color: #fa8c16; }
+  .rate-bad { color: #f5222d; }
+  .summary-box { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+  .summary-item { border: 1px solid #ddd; border-radius: 6px; padding: 12px 20px; min-width: 120px; }
+  .summary-item .num { font-size: 24px; font-weight: bold; color: #0b3d91; }
+  .summary-item .label { font-size: 13px; color: #666; }
+  .footer { margin-top: 40px; color: #999; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>等保差距分析报告</h1>
+<div class="meta">
+  <div><span class="k">测评项目：</span>{{ project.name }}</div>
+  <div><span class="k">等级：</span>{{ project.level | level_label }}</div>
+  <div><span class="k">标准：</span>{{ project.standard }}</div>
+  <div><span class="k">综合符合率：</span>{{ project.overall_score }}%</div>
+  <div><span class="k">进度：</span>{{ project.progress }}%</div>
+  <div class="full"><span class="k">生成时间：</span>{{ generated_at }}</div>
+</div>
+
+<h2>一、分类符合率</h2>
+<table>
+  <tr><th>测评分类</th><th>检查项总数</th><th>符合</th><th>部分符合</th><th>不符合</th><th>未检查</th><th>不适用</th><th>符合率</th></tr>
+  {% for cat, d in categories.items() %}
+  <tr>
+    <td>{{ cat }}</td>
+    <td>{{ d.total }}</td>
+    <td>{{ d.符合 }}</td>
+    <td>{{ d.部分符合 }}</td>
+    <td>{{ d.不符合 }}</td>
+    <td>{{ d.未检查 }}</td>
+    <td>{{ d.不适用 }}</td>
+    <td class="rate {% if d.rate >= 90 %}rate-ok{% elif d.rate >= 60 %}rate-warn{% else %}rate-bad{% endif %}">{{ d.rate }}%</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>二、不符合/部分符合项与整改建议</h2>
+<table>
+  <tr><th>编号</th><th>检查项</th><th>分类</th><th>结果</th><th>风险</th><th>整改建议</th></tr>
+  {% for c in noncompliant %}
+  <tr>
+    <td>{{ c.control_code }}</td>
+    <td>{{ c.control_name }}</td>
+    <td>{{ c.category }}</td>
+    <td>{{ c.status }}</td>
+    <td>{{ c.risk_level }}</td>
+    <td>{{ c.remediation_advice }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>三、差距结论</h2>
+<p>本报告为辅助自查材料，结论需由测评人员复核。建议按「不符合→部分符合→未检查」优先级制定整改计划，整改完成后复测并更新测评结果。</p>
+
+<div class="footer">本报告由 SecAI 智能漏洞扫描与等保测评平台自动生成</div>
+</body>
+</html>

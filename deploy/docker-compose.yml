@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: secai-postgres
+    environment:
+      POSTGRES_USER: secai
+      POSTGRES_PASSWORD: secai123
+      POSTGRES_DB: secai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secai"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7
+    container_name: secai-redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: secai-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: secai
+      RABBITMQ_DEFAULT_PASS: secai123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  minio:
+    image: minio/minio:latest
+    container_name: secai-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: secaiadmin
+      MINIO_ROOT_PASSWORD: secaiadmin123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+volumes:
+  pgdata:
+  miniodata:

@@ -1,0 +1,39 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    TZ=Asia/Shanghai
+
+# curl 用于容器健康检查
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# 可选：安装 nmap / nuclei / masscan 后会自动启用外部扫描引擎
+# 不装则自动降级为内置 Python 引擎（端口扫描用 socket，无需特权）
+# RUN apt-get install -y --no-install-recommends nmap
+
+WORKDIR /app
+
+# 先拷依赖文件，利用 Docker 层缓存
+COPY backend/requirements.txt backend/requirements.txt
+COPY scanner/requirements.txt scanner/requirements.txt
+# scanner 额外依赖 httpx、paramiko；compliance 为纯 JSON 模板无额外依赖
+RUN pip install -r backend/requirements.txt -r scanner/requirements.txt
+
+# 拷贝 monorepo 源码（backend 需要 scanner/compliance 两个平级包）
+COPY backend/     backend/
+COPY scanner/     scanner/
+COPY compliance/  compliance/
+
+# 报告模板使用相对路径 app/services/report_templates，工作目录必须是 /app/backend
+WORKDIR /app/backend
+ENV PYTHONPATH=/app:/app/backend
+
+EXPOSE 8000
+
+# 单 worker：启动时 lifespan 会执行 create_all / sync_engines，多 worker 并发建表会冲突
+# 横向扩展通过容器副本数实现；K8s 下 backend 默认单副本（RWO 存储），多副本需改用 RWX 卷
+CMD ["uvicorn", "app.main:app", \
+     "--host", "0.0.0.0", "--port", "8000", \
+     "--workers", "1"]

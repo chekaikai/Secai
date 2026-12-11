@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>{{ task.name }} - 高危漏洞报告</title>
+<style>
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 40px; color: #333; }
+  h1 { color: #d81e06; border-bottom: 3px solid #d81e06; padding-bottom: 12px; }
+  h2 { color: #0b3d91; margin-top: 36px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; font-size: 13px; }
+  th { background: #f0f4fa; }
+  .meta { color: #666; font-size: 13px; }
+  .sev-critical { background: #fff1f0; color: #d81e06; font-weight: bold; }
+  .sev-high { background: #fff1f0; color: #f5222d; font-weight: bold; }
+  .summary-box { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+  .summary-item { border: 1px solid #ddd; border-radius: 6px; padding: 12px 20px; min-width: 120px; }
+  .summary-item .num { font-size: 24px; font-weight: bold; color: #d81e06; }
+  .summary-item .label { font-size: 13px; color: #666; }
+  .footer { margin-top: 40px; color: #999; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>高危漏洞报告</h1>
+<div class="meta">
+  任务名称：{{ task.name }} | 扫描类型：{{ task.scan_type }} | 引擎：{{ task.engine }}<br>
+  生成时间：{{ generated_at }}
+</div>
+
+<h2>一、高危漏洞概览</h2>
+<div class="summary-box">
+  <div class="summary-item"><div class="num">{{ vulns|length }}</div><div class="label">高危+严重漏洞总数</div></div>
+  <div class="summary-item"><div class="num">{{ severity_counts.get('critical',0) }}</div><div class="label">严重漏洞</div></div>
+  <div class="summary-item"><div class="num">{{ severity_counts.get('high',0) }}</div><div class="label">高危漏洞</div></div>
+</div>
+
+<h2>二、高危漏洞明细</h2>
+<table>
+  <tr><th>编号</th><th>标题</th><th>CVE</th><th>等级</th><th>CVSS</th><th>资产</th><th>影响组件</th><th>整改建议</th></tr>
+  {% for v in vulns %}
+  <tr>
+    <td>{{ v.vuln_id }}</td>
+    <td>{{ v.title }}</td>
+    <td>{{ v.cve_id or '-' }}</td>
+    <td class="sev-{{ v.severity }}">{{ severity_label.get(v.severity, v.severity) }}</td>
+    <td>{{ v.cvss_score or '-' }}</td>
+    <td>{{ v._asset_name or v._asset_ip or v.asset_id }}</td>
+    <td>{{ v.affected_component or '-' }}</td>
+    <td>{{ v.solution or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>三、整改优先级建议</h2>
+<p>以上严重/高危漏洞应按优先级立即处置：先隔离受影响资产与公网暴露面，再升级组件、安装补丁，最后复测验证并跟踪整改闭环。</p>
+
+<div class="footer">本报告由 SecAI 智能漏洞扫描与等保测评平台自动生成</div>
+</body>
+</html>

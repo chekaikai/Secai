@@ -1,0 +1,51 @@
+# 一次性初始化：建表、管理员、角色权限、扫描策略、引擎、合规模板、知识库
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: secai-init-seed
+  namespace: secai
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      imagePullSecrets:
+        - name: harbor-cred
+      containers:
+        - name: seed
+          image: harbor.example.com/secai/backend:v1.2.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/app/backend/scripts/seed.py"]
+          env:
+            - name: PYTHONPATH
+              value: "/app:/app/backend"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: database-url
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: secret-key
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-endpoint
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-access-key
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: minio-secret-key
+            - name: AI_SERVICE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: secai-secrets
+                  key: ai-service-url

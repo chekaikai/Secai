@@ -1,0 +1,12 @@
+[
+  {"category": "安全区域边界-云计算", "control_code": "E.1.1.1", "control_name": "云计算平台边界防护", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "应保证云计算平台对外提供服务的网络边界防护能力，跨区域访问应通过受控边界。", "check_method": "自动检查虚拟网络边界与安全组配置"},
+  {"category": "安全区域边界-云计算", "control_code": "E.1.1.2", "control_name": "虚拟机隔离", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "不同虚拟机之间的访问应受控隔离，防止虚拟机逃逸与横向移动。", "check_method": "自动检查虚拟网络隔离与策略"},
+  {"category": "安全区域边界-云计算", "control_code": "E.1.1.3", "control_name": "虚拟化安全防护", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应对虚拟化平台进行安全加固，防止宿主机被攻击后影响全部虚拟机。", "check_method": "查看虚拟化平台安全加固材料"},
+  {"category": "安全计算环境-云计算", "control_code": "E.1.2.1", "control_name": "云主机身份鉴别", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "对登录云主机和云管理平台的用户进行身份标识和鉴别，口令策略符合要求。", "check_method": "自动检查云主机账号口令策略"},
+  {"category": "安全计算环境-云计算", "control_code": "E.1.2.2", "control_name": "镜像安全", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "应确保云主机镜像来源可信，镜像部署前应进行安全检测。", "check_method": "自动检查镜像来源与扫描记录"},
+  {"category": "安全计算环境-云计算", "control_code": "E.1.2.3", "control_name": "数据加密存储", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "云平台存储的重要数据应采用加密方式存储。", "check_method": "查看云存储加密配置与材料"},
+  {"category": "安全管理中心-云计算", "control_code": "E.1.3.1", "control_name": "集中管控", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应能对云平台基础设施、云主机等资源进行统一安全监测和集中管控。", "check_method": "查看云平台集中管控与告警记录"},
+  {"category": "安全管理中心-云计算", "control_code": "E.1.3.2", "control_name": "审计日志集中管理", "check_type": "auto", "evidence_required": false, "risk_level": "中", "requirement": "应对云平台日志进行集中收集和分析，审计记录防止篡改。", "check_method": "自动检查日志集中收集配置"},
+  {"category": "安全建设管理-云计算", "control_code": "E.1.4.1", "control_name": "云服务商选择", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应选择符合资质和等保要求的云服务商，明确安全责任边界。", "check_method": "查看云服务商资质与协议材料"},
+  {"category": "安全运维管理-云计算", "control_code": "E.1.5.1", "control_name": "云资源变更管理", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "云资源创建、变更、销毁应经过审批并保留记录。", "check_method": "查看云资源变更审批与记录"}
+]

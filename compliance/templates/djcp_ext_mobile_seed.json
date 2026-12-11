@@ -1,0 +1,8 @@
+[
+  {"category": "安全区域边界-移动互联", "control_code": "E.2.1.1", "control_name": "移动终端接入控制", "check_type": "manual", "evidence_required": true, "risk_level": "高", "requirement": "应限制移动终端接入方式和范围，非授权终端不得接入内部网络。", "check_method": "查看移动终端接入策略与记录"},
+  {"category": "安全区域边界-移动互联", "control_code": "E.2.1.2", "control_name": "无线网络接入认证", "check_type": "auto", "evidence_required": false, "risk_level": "高", "requirement": "无线网络接入应采用安全认证方式（如 WPA2/802.1X），禁止开放弱加密接入。", "check_method": "自动检查无线接入加密与认证配置"},
+  {"category": "安全计算环境-移动互联", "control_code": "E.2.2.1", "control_name": "移动应用安全", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "移动应用应进行安全检测，防止逆向、篡改和敏感信息泄露。", "check_method": "查看移动应用安全检测报告"},
+  {"category": "安全计算环境-移动互联", "control_code": "E.2.2.2", "control_name": "移动设备管控", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "应对移动设备实施统一管控（MDM），支持远程锁定、擦除和策略下发。", "check_method": "查看移动设备管控平台与策略"},
+  {"category": "安全计算环境-移动互联", "control_code": "E.2.2.3", "control_name": "移动数据防泄露", "check_type": "manual", "evidence_required": true, "risk_level": "高", "requirement": "应对移动终端上的重要数据进行防泄露保护，防止数据被非法拷贝外发。", "check_method": "查看移动数据防泄露措施与记录"},
+  {"category": "安全建设管理-移动互联", "control_code": "E.2.3.1", "control_name": "移动应用开发安全", "check_type": "manual", "evidence_required": true, "risk_level": "中", "requirement": "移动应用开发过程应符合安全要求，上线前进行安全测试。", "check_method": "查看移动应用安全测试报告"}
+]

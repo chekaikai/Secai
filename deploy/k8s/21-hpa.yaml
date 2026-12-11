@@ -1,0 +1,23 @@
+# 默认只给 ai-service 配置 HPA。
+# backend 默认为单副本 + RWO 存储卷，无法安全横向扩展；
+# 若 03-storage.yaml 改为 ReadWriteMany 且 11-backend.yaml 扩到多副本，
+# 可参照下面 ai-service 的写法补充 backend HPA（minReplicas ≥ 2）。
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ai-service-hpa
+  namespace: secai
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ai-service
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

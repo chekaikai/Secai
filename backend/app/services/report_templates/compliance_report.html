@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>等保 2.0 自查报告 - {{ project.name }}</title>
+<style>
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; margin: 40px; color: #333; }
+  h1 { color: #0b3d91; border-bottom: 3px solid #0b3d91; padding-bottom: 12px; }
+  h2 { color: #0b3d91; margin-top: 36px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; font-size: 13px; }
+  th { background: #f0f4fa; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 20px;
+          margin-top: 10px; color: #666; font-size: 13px; }
+  .meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .full { grid-column: 1 / -1; white-space: normal; }
+  .meta .k { color: #999; }
+  .bar { height: 16px; background: #eee; border-radius: 8px; overflow: hidden; margin: 4px 0; }
+  .bar-fill { height: 100%; background: #0b3d91; }
+  .status-符合 { color: #52c41a; font-weight: bold; }
+  .status-部分符合 { color: #fa8c16; font-weight: bold; }
+  .status-不符合 { color: #f5222d; font-weight: bold; }
+  .status-未检查 { color: #999; }
+  .footer { margin-top: 40px; color: #999; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>等保 2.0 自查报告</h1>
+<div class="meta">
+  <div><span class="k">项目名称：</span>{{ project.name }}</div>
+  <div><span class="k">标准：</span>{{ project.standard }}</div>
+  <div><span class="k">等级：</span>{{ project.level | level_label }}</div>
+  <div><span class="k">项目状态：</span>{{ project.status }}</div>
+  <div><span class="k">总体符合率：</span>{{ project.overall_score }}%</div>
+  <div><span class="k">检查进度：</span>{{ project.progress }}%</div>
+  <div class="full"><span class="k">生成时间：</span>{{ generated_at }}</div>
+</div>
+
+<h2>一、分类符合率</h2>
+<table>
+  <tr><th style="width:20%">分类</th><th style="width:15%">符合率</th><th>分布</th></tr>
+  {% for cat, data in categories.items() %}
+  <tr>
+    <td>{{ cat }}</td>
+    <td>{{ data.rate }}%</td>
+    <td>
+      <div class="bar"><div class="bar-fill" style="width: {{ data.rate }}%"></div></div>
+      符合 {{ data['符合'] }} | 部分符合 {{ data['部分符合'] }} | 不符合 {{ data['不符合'] }} | 未检查 {{ data['未检查'] }} | 不适用 {{ data['不适用'] }}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>二、检查项明细</h2>
+<table>
+  <tr><th style="width:9%">编号</th><th style="width:16%">名称</th><th style="width:11%">分类</th><th style="width:13%">结论</th><th>检查要求</th><th style="width:13%">检查方式</th></tr>
+  {% for c in controls %}
+  <tr>
+    <td>{{ c.control_code }}</td>
+    <td>{{ c.control_name }}</td>
+    <td>{{ c.category }}</td>
+    <td class="status-{{ c.status }}">{{ c.status }}</td>
+    <td>{{ (c.requirement or '-')[:80] }}</td>
+    <td>{{ '自动检查' if c.check_type == 'auto' else '人工测评' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>三、不符合项汇总与整改建议</h2>
+<table>
+  <tr><th>编号</th><th>名称</th><th>风险等级</th><th>结论</th><th>整改建议</th></tr>
+  {% for c in controls if c.status in ('不符合', '部分符合') %}
+  <tr>
+    <td>{{ c.control_code }}</td>
+    <td>{{ c.control_name }}</td>
+    <td>{{ c.risk_level }}</td>
+    <td class="status-{{ c.status }}">{{ c.status }}</td>
+    <td>{{ c.remediation_advice or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="footer">本报告由 SecAI 智能漏洞扫描与等保测评平台自动生成，仅用于自查参考，不作为正式等级保护测评结论。</div>
+</body>
+</html>

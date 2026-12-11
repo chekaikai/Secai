@@ -1,0 +1,157 @@
+# 生产环境 Compose
+# 使用方式：
+#   cp .env.prod.example .env.prod  # 修改所有 CHANGE_ME
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+
+# backend / celery 共用的应用环境变量
+# URL 由基础服务变量拼接，只需在 .env.prod 维护一份密码
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg2://${PG_USER}:${PG_PASSWORD}@postgres:5432/${PG_DB}
+  REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  CELERY_BROKER_URL: amqp://${MQ_USER}:${MQ_PASSWORD}@rabbitmq:5672//
+  CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/1
+  MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio:9000}
+  MINIO_ACCESS_KEY: ${MINIO_USER}
+  MINIO_SECRET_KEY: ${MINIO_PASSWORD}
+  MINIO_SECURE: ${MINIO_SECURE:-false}
+  MINIO_BUCKET_EVIDENCE: secai-evidence
+  AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8002}
+  SECRET_KEY: ${SECRET_KEY}
+  DEBUG: ${DEBUG:-false}
+  ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-720}
+
+services:
+  # ================= 基础服务（已有托管版可整段删除） =================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: secai-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: secai-redis
+    restart: always
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "PING"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: secai-rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: ${MQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD}
+    volumes:
+      - mqdata:/var/lib/rabbitmq
+
+  minio:
+    image: minio/minio:latest
+    container_name: secai-minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ================= 业务服务 =================
+  ai-service:
+    image: ${REGISTRY}/ai-service:${TAG}
+    container_name: secai-ai-service
+    restart: always
+    expose: ["8002"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ${REGISTRY}/backend:${TAG}
+    container_name: secai-backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment: *backend-env
+    volumes:
+      # MinIO 不可用时降级到本地，必须持久化
+      - secai-storage:/app/backend/storage
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  celery-worker:
+    image: ${REGISTRY}/backend:${TAG}
+    container_name: secai-celery-worker
+    restart: always
+    depends_on: [backend, redis, rabbitmq]
+    environment: *backend-env
+    volumes:
+      - secai-storage:/app/backend/storage
+    command: >
+      celery -A app.core.celery_app worker
+      -Q default,report
+      --pool=prefork --concurrency=4
+      -n worker@%h -l INFO
+
+  celery-beat:
+    image: ${REGISTRY}/backend:${TAG}
+    container_name: secai-celery-beat
+    restart: always
+    depends_on: [backend, redis, rabbitmq]
+    environment: *backend-env
+    # 必须单副本，多副本会重复触发定时扫描
+    command: celery -A app.core.celery_app beat -l INFO
+
+  frontend:
+    image: ${REGISTRY}/frontend:${TAG}
+    container_name: secai-frontend
+    restart: always
+    depends_on: [backend]
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  redisdata:
+  mqdata:
+  miniodata:
+  secai-storage:
